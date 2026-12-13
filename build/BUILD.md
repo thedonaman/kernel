@@ -139,3 +139,75 @@ Observations:
   are not I/O errors or failures; any change here will be judged on boot time
   and warning count, not treated as a performance win by itself.
 
+## Optimization experiments (2026-12-14)
+
+Runtime changes were A/B tested back-to-back on the installed `#4` kernel, with
+medians of repeated runs.  Scripts and raw data are in `build/bench/`.
+
+### Accepted
+
+**zswap with lz4 instead of disk-only swap.**  The 6 GiB memory-pressure test
+was run twice with zswap off and twice with zswap on (`lz4`, 20% pool):
+
+| zswap | stress-ng VM bogo ops/s | pages swapped to disk |
+|---|---|---|
+| off | 110,515 / 146,175 | 923,815 / 393,216 |
+| on | 154,161 / 145,222 | 0 / 0 |
+
+With zswap absorbing the pages, `pswpout` stays at zero; the zswap debug
+counters also return to zero when the stress workers exit.  The important
+result is that no swap traffic reaches the virtual disk.  Cyclictest during a
+6 GiB allocation run improved from 337 us average / 225 ms median max to
+237 us / 44 ms.  Enabled at runtime and persisted as
+`zswap.enabled=1 zswap.compressor=lz4`.
+
+**ext4 `noatime` on the root filesystem.**  A cold-cache read of the kernel
+`drivers/` tree (all atimes aged by two days so `relatime` had to update them)
+showed both less writeback and a faster read:
+
+| mount | read time | `pgpgout` pages |
+|---|---|---|
+| `relatime` | 13.217 s / 13.258 s | 21,488 / 21,716 |
+| `noatime` | 11.240 s / 11.658 s | 564 / 556 |
+
+`/etc/fstab` now mounts `/` with `errors=remount-ro,noatime`.
+
+### Rejected
+
+**Block scheduler `none` instead of `mq-deadline`.**  Two rounds of 4K fio on
+the 1 GiB test file (IOPS medians):
+
+| scheduler | randread QD1 | randread QD32 | randwrite QD1 | randwrite QD32 |
+|---|---|---|---|---|
+| `none` | 3,253 | 29,487 | 11,978 | 24,564 |
+| `mq-deadline` | 5,035 | 25,408 | 11,553 | 22,981 |
+
+`none` loses 35% on single-queue random reads, which is the desktop-relevant
+case; the QD32 differences are within host noise.  `mq-deadline` remains the
+default and was kept.
+
+**Readahead values other than 8192 KB.**  Buffered 1 GiB `dd` and buffered 4K
+random reads after dropping caches, medians of two runs:
+
+| read_ahead_kb | dd seconds | buffered randread IOPS |
+|---|---|---|
+| 128 | 2.33 | 5,395 |
+| 512 | 2.34 | 5,857 |
+| 1024 | 2.48 | 4,292 |
+| 2048 | 2.07 | 5,709 |
+| 8192 | 2.39 | 5,131 |
+
+No value separated from the noise band; the existing 8192 KB was kept.
+
+**Transparent Huge Pages `always` instead of `madvise`.**  With zswap enabled,
+two alternating rounds:
+
+| THP mode | VM 1 GiB bogo/s | VM 3 GiB bogo/s | cyc avg | cyc median max |
+|---|---|---|---|---|
+| `madvise` | 104,085 | 121,777 | 250 us | 3.9 ms |
+| `always` | 108,717 | 63,929 | 249 us | 35.3 ms |
+
+`always` collapses under memory pressure (2 MiB pages are much harder to
+reclaim) and increases scheduling latency; `madvise` was kept.
+
+
