@@ -15,3 +15,14 @@
 Installed with `dpkg -i`; initramfs and GRUB were updated automatically. The
 previous `7.0.0-44-generic` and `6.14.0-37-generic` kernels remain available
 under GRUB's "Advanced options" for rollback.
+
+## Boot verification
+
+Booted successfully on 2026-12-14:
+
+- `uname -r`: `7.4.0-rc6-mainline` (`#3 SMP PREEMPT_DYNAMIC`)
+- Kernel taint: `0`
+- Working drivers: `vboxguest`, `vmwgfx`, `e1000`, `ahci`, `snd_intel8x0`
+- The `vmwgfx ... unsupported hypervisor` warning also appears on the previous
+  `7.0.0-44-generic` boot; it is known VirtualBox VMSVGA behavior, not a
+  regression from this build.
