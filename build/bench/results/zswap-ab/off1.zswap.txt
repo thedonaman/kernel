@@ -1,0 +1,11 @@
+/sys/kernel/debug/zswap/decompress_fail:0
+/sys/kernel/debug/zswap/pool_limit_hit:0
+/sys/kernel/debug/zswap/pool_total_size:0
+/sys/kernel/debug/zswap/reject_alloc_fail:0
+/sys/kernel/debug/zswap/reject_compress_fail:0
+/sys/kernel/debug/zswap/reject_compress_poor:0
+/sys/kernel/debug/zswap/reject_kmemcache_fail:0
+/sys/kernel/debug/zswap/reject_reclaim_fail:0
+/sys/kernel/debug/zswap/stored_incompressible_pages:0
+/sys/kernel/debug/zswap/stored_pages:0
+/sys/kernel/debug/zswap/written_back_pages:0
