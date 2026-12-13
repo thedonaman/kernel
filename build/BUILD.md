@@ -42,7 +42,7 @@ were not running during the audit.  The following were restored and built in
   `systemctl --failed` is now clean.
 - On the first boot, `/dev/vboxguest` was missing even though the driver had
   registered its input device; reloading `vboxguest` recreated the misc device.
-  Re-checked after the `-4` reboot.
+  The node was present after the `-4` reboot, so the issue did not recur.
 
 ## Boot verification (7.4.0~rc6-3)
 
@@ -57,5 +57,31 @@ Booted successfully on 2026-12-14:
 
 ## Verification of 7.4.0~rc6-4
 
-Pending the post-install reboot.  The installed `/boot/config-7.4.0-rc6-mainline`
-was checked and contains every restored option above.
+Booted successfully on 2026-12-14:
+
+- `uname -r`: `7.4.0-rc6-mainline` (`#4 SMP PREEMPT_DYNAMIC`)
+- Kernel taint: `0`; no failed systemd units
+- `/dev/vboxguest`, `/dev/vboxuser` and `/dev/uinput` present after boot; the
+  missing vboxguest node from the first boot did not recur
+- `vboxsf` loads and binds to `vboxguest`
+
+Restored subsystems were exercised, not just checked in the config:
+
+| Test | Result |
+|---|---|
+| `nft add table/chain/rule` + `nft list` | OK |
+| `iptables -L -n`, `iptables -t nat -L -n` (nft backend) | OK |
+| overlayfs mount + copy-up | OK |
+| exFAT loop mount, write, remount | OK |
+| NTFS3 loop mount, write, remount | OK |
+| ISO9660 and UDF image mounts | OK |
+| LUKS2 format, open, close via dm-crypt | OK |
+| veth pair, bridge, WireGuard interface creation | OK |
+| CIFS and NFS client registration | OK (`/proc/filesystems`) |
+| Network (ping/DNS), audio device, input devices | OK |
+
+Graphics remains `llvmpipe` (software rendering) and the `vmwgfx ... unsupported
+hypervisor` warning persists; both match the previous distro kernel and are
+VirtualBox VMSVGA behavior.  The `workqueue: ... hogged CPU` warnings during
+boot come from init memory freeing and fbdev damage handling on this slow
+virtual machine and are benign.
