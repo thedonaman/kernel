@@ -85,3 +85,57 @@ hypervisor` warning persists; both match the previous distro kernel and are
 VirtualBox VMSVGA behavior.  The `workqueue: ... hogged CPU` warnings during
 boot come from init memory freeing and fbdev damage handling on this slow
 virtual machine and are benign.
+
+## Performance baseline (2026-12-14)
+
+`build/bench/run.sh` records the baseline used for all optimization decisions;
+raw data is in `build/bench/results/`.  Heavy tests run on a spare VT, and
+desktop-idle/glxgears run with all normal windows minimized.  This is necessary
+because the agent TUI and Firefox repaint continuously through `llvmpipe`
+(~2.5 CPU cores), which would otherwise dominate every measurement.  See
+`build/bench/README.md` for the method and noise analysis.
+
+| Metric | Baseline (`#4`, `7.4.0-rc6-mainline`) |
+|---|---|
+| Desktop idle, all windows minimized | 12-15% total busy, 8-9% Cinnamon |
+| `glxgears` (1280x800, llvmpipe) | 810-926 FPS |
+| `hackbench -s 100 -l 1000 -g 10` | 1.80 s median |
+| `cyclictest` idle | 608 us avg, Max 117-530 ms (host stalls) |
+| `cyclictest` under 4-CPU load | 234 us avg, Max 19-28 ms (one 301 ms) |
+| `stress-ng --cpu 4 matrixprod` | 7,560 bogo ops/s |
+| `stress-ng --vm 2 x 1G` | 142,605 bogo ops/s |
+| `stress-ng --vm 2 x 3G` (swap) | 153,839 bogo ops/s, 3.0 GiB swapped out, 0 swapped in, 25.4 s |
+| fio 4K random read, QD32 | 28,600 IOPS (114 MiB/s) |
+| fio 4K random write, QD32 | 26,300 IOPS (103 MiB/s) |
+| fio 1M sequential read | 353 MiB/s |
+| fio 1M sequential write | 96-746 MiB/s (host writeback dominates) |
+| ioping 4K direct read | 0.18-0.25 ms quiescent, 1.7-2.6 ms under writeback |
+| Boot | 11.026 s kernel + 11.387 s userspace = 22.414 s |
+| `workqueue: ... hogged CPU` messages | 16-19 per boot/session |
+
+Run-to-run noise on this VirtualBox VDI is large: two identical sequential-write
+runs differed by 7.7x, and cyclictest maxima contain 100-500 ms host preemption
+outliers while averages stay below 1 ms.  Later keep/revert decisions therefore
+use medians of repeated runs and treat sub-20% disk/CPU differences as noise
+unless a mechanism explains them.
+
+Observations:
+
+- The earlier concern that Cinnamon idles at ~250% was a measurement artifact:
+  the opencode TUI keeps repainting while it is visible.  With all windows
+  minimized, Cinnamon idles at ~8%, and on a spare VT it is 0%.  The compositor
+  itself is not leaking.
+- 3D acceleration is still unavailable guest-side (`llvmpipe`, no DRI3); the
+  guest reports SVGA v2 with legacy shader model.  This remains a host-side
+  VirtualBox limitation, not a kernel regression.
+- Boot spends 2.7 s before `/init`, then 8.7 s inside the initramfs before the
+  root filesystem is mounted at 10.6 s.  `dmesg` shows serial module loading
+  there (e1000 at 4.8 s, xor/raid6/async_tx at 7.3 s, btrfs at 9.1 s, ext4 at
+  10.6 s) even though `crypttab` is empty and the root is plain ext4.  The
+  initramfs is 37 MB with `MODULES=most` and includes mdadm/LVM/cryptsetup
+  hooks; shrinking this is the first boot-time experiment.
+- The workqueue warnings are informational: they come from init-memory freeing
+  and runtime work items exceeding the 10 ms "CPU intensive" threshold.  They
+  are not I/O errors or failures; any change here will be judged on boot time
+  and warning count, not treated as a performance win by itself.
+

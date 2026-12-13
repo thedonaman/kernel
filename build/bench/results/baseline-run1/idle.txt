@@ -1,0 +1,3 @@
+active_desktop_during_idle=1
+idle_system_busy_percent=49
+idle_cinnamon_process_percent=184
