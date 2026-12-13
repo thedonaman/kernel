@@ -1,0 +1,120 @@
+=== state ===
+Monday 14 December 2026 01:26:50 AM IST
+Linux aditya-VirtualBox 7.4.0-rc6-mainline #4 SMP PREEMPT_DYNAMIC Mon Dec 14 00:21:18 IST 2026 x86_64 x86_64 x86_64 GNU/Linux
+
+Startup finished in 11.026s (kernel) + 11.387s (userspace) = 22.414s 
+graphical.target reached after 11.354s in userspace.
+
+workqueue hogged warnings: 16
+
+BOOT_IMAGE=/boot/vmlinuz-7.4.0-rc6-mainline root=UUID=226d8af0-1d4a-4b14-b4b8-9d2287695e72 ro quiet splash
+
+               total        used        free      shared  buff/cache   available
+Mem:           7.1Gi       2.5Gi       3.2Gi       141Mi       1.8Gi       4.5Gi
+Swap:          2.0Gi          0B       2.0Gi
+NAME      TYPE SIZE USED PRIO
+/swapfile file   2G   0B   -1
+
+vm.swappiness                     60
+vm.vfs_cache_pressure             100
+vm.min_free_kbytes                67584
+vm.watermark_scale_factor         10
+vm.dirty_ratio                    20
+vm.dirty_background_ratio         10
+vm.dirty_expire_centisecs         3000
+vm.dirty_writeback_centisecs      500
+always [madvise] never
+always defer defer+madvise [madvise] never
+some avg10=0.00 avg60=0.03 avg300=0.02 total=247337
+full avg10=0.00 avg60=0.03 avg300=0.02 total=245670
+
+scheduler: none [mq-deadline] 
+read_ahead_kb: 8192
+nr_requests: 64
+sched_autogroup_enabled: 1
+/dev/sda3 ext4   rw,relatime,errors=remount-ro
+
+10000
+4
+Y
+accept_threshold_percent=90
+compressor=lzo
+enabled=N
+max_pool_percent=20
+shrinker_enabled=Y
+
+Module                  Size  Used by
+vboxsf                 40960  0
+snd_seq_dummy          16384  0
+snd_hrtimer            16384  1
+qrtr                   53248  2
+snd_intel8x0           53248  1
+binfmt_misc            32768  1
+snd_ac97_codec        196608  1 snd_intel8x0
+ac97_bus               12288  1 snd_ac97_codec
+intel_rapl_msr         24576  0
+intel_rapl_common      49152  1 intel_rapl_msr
+snd_pcm               192512  2 snd_intel8x0,snd_ac97_codec
+intel_uncore_frequency_common    20480  0
+intel_pmc_core        184320  0
+snd_seq               122880  7 snd_seq_dummy
+nls_iso8859_1          12288  1
+pmt_telemetry          16384  1 intel_pmc_core
+snd_seq_device         16384  1 snd_seq
+pmt_discovery          20480  1 pmt_telemetry
+pmt_class              16384  2 pmt_telemetry,pmt_discovery
+snd_timer              53248  3 snd_seq,snd_hrtimer,snd_pcm
+intel_pmc_ssram_telemetry    20480  1 intel_pmc_core
+intel_pmc_pwrm_telemetry    12288  1 intel_pmc_ssram_telemetry
+snd                   143360  10 snd_seq,snd_seq_device,snd_intel8x0,snd_timer,snd_ac97_codec,snd_pcm
+intel_vsec             24576  3 intel_pmc_ssram_telemetry,intel_pmc_pwrm_telemetry,pmt_telemetry
+video                  77824  0
+rapl                   20480  0
+soundcore              16384  1 snd
+wmi                    36864  1 video
+i2c_piix4              32768  0
+vboxguest              57344  1 vboxsf
+i2c_smbus              20480  1 i2c_piix4
+input_leds             12288  0
+mac_hid                12288  0
+serio_raw              20480  0
+sch_fq_codel           28672  2
+vmwgfx                458752  1
+msr                    12288  0
+parport_pc             49152  0
+ppdev                  24576  0
+lp                     32768  0
+parport                81920  3 parport_pc,lp,ppdev
+efi_pstore             12288  0
+dmi_sysfs              20480  0
+ip_tables              32768  0
+autofs4                57344  2
+btrfs                2310144  0
+libblake2b             24576  1 btrfs
+raid10                 73728  0
+raid456               200704  0
+async_raid6_recov      20480  1 raid456
+async_memcpy           16384  2 raid456,async_raid6_recov
+async_pq               20480  2 raid456,async_raid6_recov
+async_xor              16384  3 async_pq,raid456,async_raid6_recov
+async_tx               16384  5 async_pq,async_memcpy,async_xor,raid456,async_raid6_recov
+raid6_pq              126976  4 async_pq,btrfs,raid456,async_raid6_recov
+xor                    28672  2 async_xor,btrfs
+raid1                  61440  0
+raid0                  24576  0
+linear                 16384  0
+dm_mirror              24576  0
+dm_region_hash         24576  1 dm_mirror
+dm_log                 20480  2 dm_region_hash,dm_mirror
+hid_generic            12288  0
+usbhid                 77824  0
+aesni_intel            53248  0
+ahci                   49152  2
+vga16fb                40960  0
+gf128mul               16384  1 aesni_intel
+hid                   270336  2 usbhid,hid_generic
+vgastate               20480  1 vga16fb
+psmouse               212992  0
+libahci                53248  1 ahci
+pata_acpi              12288  0
+e1000                 172032  0
