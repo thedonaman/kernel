@@ -9,8 +9,13 @@
 
 | Package | Size | SHA-256 |
 |---|---|---|
+| `linux-image-7.4.0-rc6-mainline_7.4.0~rc6-6_amd64.deb` | 22 MB | `c5114d394d3e922937302a9e68b99ce0d72fc9ad72e4cdaea99722f225fcc6b7` |
+| `linux-headers-7.4.0-rc6-mainline_7.4.0~rc6-6_amd64.deb` | 10 MB | `e32374215203cf8bb03b0b7fd20ddda77f5fdfb523eea649d8a826850b4ad452` |
 | `linux-image-7.4.0-rc6-mainline_7.4.0~rc6-4_amd64.deb` | 20 MB | `703771f512410b2bd915397a79ae4dbc3b660a93f72715096c3b1d27a5682589` |
 | `linux-headers-7.4.0-rc6-mainline_7.4.0~rc6-4_amd64.deb` | 10 MB | `acc81c60aa45448f239b9a7cbdbae9637042f5c226f1b2d792cb543d8d9a0c9d` |
+
+`-6` is installed; `-5` and `-4` are superseded (the kernel release string is
+the same, so only the packages on disk distinguish them).
 
 Installed with `dpkg -i`; initramfs and GRUB were regenerated automatically.
 The initial `7.4.0~rc6-3` packages (18 MB / 10 MB) booted successfully, but were
@@ -85,6 +90,39 @@ hypervisor` warning persists; both match the previous distro kernel and are
 VirtualBox VMSVGA behavior.  The `workqueue: ... hogged CPU` warnings during
 boot come from init memory freeing and fbdev damage handling on this slow
 virtual machine and are benign.
+
+## Verification of 7.4.0~rc6-5 and 7.4.0~rc6-6
+
+`localmodconfig` had also trimmed every HDA codec module, USB audio and the
+entire media/V4L2 camera stack.  This was invisible because the VM uses the
+ICH AC'97 controller: `snd_hda_intel` existed but had no codec driver to bind.
+Switching VirtualBox audio to Intel HD Audio, or attaching a USB headset or
+webcam, would have failed silently.  These builds restore those subsystems and
+fix the legacy-netfilter split in this 7.4 tree:
+
+| Area | Build | Options |
+|---|---|---|
+| HDA codecs | rc6-5 | all Realtek ALC, Sigmatel/IDT, Analog, Cirrus, VIA, Conexant, C-Media, CA0132, HDMI/DP |
+| USB audio | rc6-5 | `SND_USB_AUDIO` |
+| Camera | rc6-5 | `MEDIA_SUPPORT`, `VIDEO_DEV`, `USB_VIDEO_CLASS` (UVC only; no DVB/tuner) |
+| Legacy IPv6 tables | rc6-6 | `IP6_NF_IPTABLES_LEGACY`, `IP6_NF_FILTER/MANGLE/RAW/SECURITY/NAT` |
+| Legacy ebtables | rc6-6 | `BRIDGE_NF_EBTABLES_LEGACY`, `BRIDGE_EBT_BROUTE/T_FILTER/T_NAT` |
+
+Also included since `-4`: `ZRAM=m` with lz4 default, `X86_NATIVE_CPU=y`, and
+the bridge/VXLAN/IPVLAN/MACVLAN plus xtables match/target modules.
+
+Booted successfully: `#5` and `#6 SMP PREEMPT_DYNAMIC`, taint 0, no failed
+units, 0 workqueue warnings on the `-6` boot.  `build/bench/verify-build.sh`
+passes 33 checks on `-6`: zram creation with lz4, native-CPU build, bridge,
+VXLAN, macvlan and IPVLAN inside a network namespace, iptables-legacy,
+ip6tables-legacy, ip6tables-nft, ebtables, nft, and every sound/UVC module.
+
+Audio capture was exercised with a 3 s 48 kHz stereo recording: peak 1778
+(-25.3 dBFS), RMS 199 (-44.3 dBFS).  The same path recorded digital silence
+before VirtualBox audio input was enabled, so the login and capture stack were
+never the problem.  No camera is attached to the VM yet; UVC is verified by
+module presence, and attaching the host camera through VirtualBox USB should
+create `/dev/video0`.
 
 ## Performance baseline (2026-12-14)
 

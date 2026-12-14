@@ -1,0 +1,88 @@
+== identity ==
+7.4.0-rc6-mainline
+cmdline: BOOT_IMAGE=/boot/vmlinuz-7.4.0-rc6-mainline root=UUID=226d8af0-1d4a-4b14-b4b8-9d2287695e72 ro quiet splash zswap.enabled=1 zswap.compressor=lz4
+taint:   0
+boot:    Startup finished in 4.617s (kernel) + 2.929s (userspace) = 7.547s  graphical.target reached after 2.917s in userspace. 
+
+== system health ==
+ok    no failed units
+info  workqueue hogged warnings: 0
+ok    no unexpected kernel error-level messages
+
+== zswap ==
+      zswap.enabled            Y
+      zswap.compressor         lz4
+      zswap.max_pool_percent   20
+ok    zswap enabled
+ok    zswap compressor lz4
+
+== zram ==
+ok    zram module loads
+ok    zram0 created with lz4 (/dev/zram0 lz4 512M)
+      CONFIG_ZRAM=m
+      CONFIG_ZRAM_BACKEND_LZ4=y
+      CONFIG_ZRAM_BACKEND_LZO=y
+      CONFIG_ZRAM_DEF_COMP_LZ4=y
+      CONFIG_ZRAM_DEF_COMP="lz4"
+
+== native CPU build ==
+ok    CONFIG_X86_NATIVE_CPU=y
+      model name	: 12th Gen Intel(R) Core(TM) i3-1215U
+      (sanity) cpuinfo reports the host model
+ok    no instruction-fault messages
+
+== sound and camera drivers ==
+ok    module snd-intel8x0 available
+ok    module snd-usb-audio available
+ok    module snd-hda-codec-idt available
+ok    module snd-hda-codec-realtek-lib available
+ok    module snd-hda-codec-analog available
+ok    module snd-hda-codec-hdmi available
+ok    module uvcvideo available
+ok    module videodev available
+
+== container networking ==
+ok    modprobe br_netfilter
+ok    modprobe vxlan
+ok    modprobe ipvlan
+ok    modprobe macvlan
+ok    modprobe ip_tables
+ok    modprobe ip6_tables
+ok    modprobe ebtable_filter
+ok    modprobe nf_tables
+      CONFIG_BRIDGE_NETFILTER=m
+      CONFIG_NF_TABLES=y
+      CONFIG_NF_TABLES_INET=y
+      CONFIG_IP_NF_IPTABLES_LEGACY=m
+      CONFIG_NF_TABLES_IPV4=y
+      CONFIG_IP_NF_IPTABLES=m
+      CONFIG_IP6_NF_IPTABLES_LEGACY=m
+      CONFIG_NF_TABLES_IPV6=y
+      CONFIG_IP6_NF_IPTABLES=m
+      CONFIG_NF_TABLES_BRIDGE=m
+      CONFIG_BRIDGE_NF_EBTABLES_LEGACY=m
+      CONFIG_BRIDGE_NF_EBTABLES=m
+      CONFIG_MACVLAN=m
+      CONFIG_IPVLAN_L3S=y
+      CONFIG_IPVLAN=m
+      CONFIG_VXLAN=m
+
+-- netns smoke test --
+ok    bridge in netns
+ok    vxlan in netns
+ok    macvlan in netns
+ok    ipvlan in netns
+
+-- firewall front-ends --
+ok    iptables-legacy lists
+ok    ip6tables-legacy lists
+ok    ip6tables-nft lists
+ok    ebtables lists
+ok    nft lists ruleset
+      xt_conntrack: Xtables: connection tracking state match
+      xt_MASQUERADE: Xtables: automatic-address SNAT
+      xt_TPROXY: Netfilter transparent proxy (TPROXY) target module.
+
+== installed package ==
+linux-headers-7.4.0-rc6-mainline 7.4.0~rc6-6
+linux-image-7.4.0-rc6-mainline 7.4.0~rc6-6
