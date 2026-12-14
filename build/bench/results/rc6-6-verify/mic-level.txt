@@ -1,0 +1,6 @@
+rc6-6 microphone capture
+source=default PipeWire source (snd_intel8x0, ICH AC97)
+format=48 kHz S16_LE 2ch, 3 s
+peak=1778 (-25.3 dBFS)
+rms=199 (-44.3 dBFS)
+result=signal present after enabling VirtualBox audio input
