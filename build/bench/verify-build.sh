@@ -1,6 +1,6 @@
 #!/bin/bash
-# Post-install verification for a new 7.4.0-rc6-mainline build.
-# Checks the features added in 7.4.0~rc6-5 and the general health of the boot.
+# Post-install verification for the 7.4.0-mainline build.
+# Checks the features restored in rc6-5 and the general health of the boot.
 # Run as root.
 set -u
 OUT="${1:-}"
@@ -119,4 +119,4 @@ modinfo -F description xt_TPROXY 2>/dev/null | sed 's/^/      xt_TPROXY: /'
 
 echo
 echo "== installed package =="
-dpkg-query -W -f='${Package} ${Version}\n' 'linux-image-7.4.0-rc6-mainline*' 'linux-headers-7.4.0-rc6-mainline*' 2>/dev/null
+dpkg-query -W -f='${Package} ${Version}\n' 'linux-image-7.4.0-mainline*' 'linux-headers-7.4.0-mainline*' 2>/dev/null
