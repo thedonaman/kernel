@@ -1,0 +1,25 @@
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=1 time=437.2 us (warmup)
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=2 time=544.4 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=3 time=925.0 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=4 time=753.8 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=5 time=248.5 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=6 time=209.9 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=7 time=446.1 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=8 time=1.95 ms (slow)
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=9 time=895.2 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=10 time=938.6 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=11 time=966.6 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=12 time=2.01 ms (slow)
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=13 time=564.7 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=14 time=1.58 ms
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=15 time=1.26 ms
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=16 time=518.1 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=17 time=674.5 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=18 time=160.5 us (fast)
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=19 time=777.4 us
+4 KiB <<< /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB): request=20 time=1.02 ms
+
+--- /var/tmp/kbench (ext4 /dev/sda3 48.4 GiB) ioping statistics ---
+19 requests completed in 16.4 ms, 76 KiB read, 1.16 k iops, 4.51 MiB/s
+generated 20 requests in 19.0 s, 80 KiB, 1 iops, 4.21 KiB/s
+min/avg/max/mdev = 160.5 us / 865.6 us / 2.01 ms / 515.7 us

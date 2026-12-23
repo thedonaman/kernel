@@ -1,0 +1,2 @@
+WARN: open /dev/cpu_dma_latency: Permission denied
+T: 0 ( 8124) P:80 I:200 C:  50000 Min:      0 Act:  631 Avg: 2024 Max:45333158

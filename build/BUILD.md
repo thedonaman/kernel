@@ -248,4 +248,40 @@ two alternating rounds:
 `always` collapses under memory pressure (2 MiB pages are much harder to
 reclaim) and increases scheduling latency; `madvise` was kept.
 
+## Results on 7.4.0-rc6-mainline (`#6`, 2026-12-14)
+
+The full suite was run twice with clean isolation (`results/rc6-6-native/`
+and `results/rc6-6-native-run2/`).  The first capture
+(`results/rc6-6-native-busy/`) was contaminated: Cinnamon was still painting
+at 155% after the windows were minimized (43% system busy, `stress-ng --cpu`
+dropped to 4,282 bogo/s, `glxgears` to 682 FPS, fio random read to 24,870
+IOPS).  That run is archived, not used for decisions, and `run.sh` now aborts
+if Cinnamon remains above 30% after minimizing.
+
+| Metric | Baseline `#4` | rc6-6 run 1 / run 2 |
+|---|---|---|
+| Desktop idle, windows minimized | 12-15% busy, 8-9% Cinnamon | 4% busy / 4% busy, 5% / 3% Cinnamon |
+| `glxgears` (1280x800, llvmpipe) | 810-926 FPS | 1,117 / 1,309 FPS |
+| `hackbench -s 100 -l 1000 -g 10` | 1.80 s median | 1.630 / 1.609 s |
+| `cyclictest` idle (avg / median max) | 608 us / host outliers 117-530 ms | 947 / 847 us, max 231 / 117 ms |
+| `cyclictest` under 4-CPU load (avg / median max) | 234 us / 28.5 ms | 180 / 22 us, max 5.7 / 5.7 ms |
+| `stress-ng --cpu 4 matrixprod` | 7,559 bogo/s | 8,099 / 8,075 bogo/s |
+| `stress-ng --vm 2 x 1G` | 142.6k bogo/s | 177.4k / 194.7k bogo/s |
+| `stress-ng --vm 2 x 3G` (swap pressure) | 153.8k bogo/s, 786,432 pages swapped out | 128.8k / 144.1k bogo/s, 0 pages swapped out |
+| fio 4K random read, QD32 | 28,617 IOPS | 39,136 / 39,289 IOPS |
+| fio 4K random write, QD32 | 26,293 IOPS | 38,356 / 32,378 IOPS |
+| fio 1M sequential read | 344.5 MiB/s | 347.2 / 406.2 MiB/s |
+| fio 1M sequential write | 96-746 MiB/s (host writeback) | 335 / 887 MiB/s (host writeback) |
+| ioping 4K direct read, suite conditions | 1.69 ms avg | 774 / 866 us avg |
+| Boot (recorded on rc6-6 boot) | 11.026 s kernel + 11.387 s userspace | 4.617 s kernel + 2.929 s userspace |
+| `workqueue: ... hogged CPU` in benchmark boot | 16-19 | 12 |
+
+`verify-build.sh` and `verify.txt` were captured after the reboot earlier in
+the day and show 0 workqueue warnings at that point; the warnings are
+transient init-path messages and remain benign.  The disk/CPU ranges above are
+still host-VDI dominated in places (sequential write varies by several times
+between identical runs, and cyclictest idle maxima are host preemption
+stalls), but the repeated clean runs agree on the idle, scheduling-under-load
+and random-I/O results.
+
 

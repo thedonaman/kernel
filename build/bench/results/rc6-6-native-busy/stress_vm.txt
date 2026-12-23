@@ -1,0 +1,11 @@
+stress-ng: info:  [8227] setting to a 20 secs run per stressor
+stress-ng: info:  [8227] dispatching hogs: 2 vm
+stress-ng: info:  [8227] note: /proc/sys/kernel/sched_autogroup_enabled is 1 and this can impact scheduling throughput for processes not attached to a tty. Setting this to 0 may improve performance metrics
+stress-ng: metrc: [8227] stressor       bogo ops real time  usr time  sys time   bogo ops/s     bogo ops/s CPU used per       RSS Max
+stress-ng: metrc: [8227]                           (secs)    (secs)    (secs)   (real time) (usr+sys time) instance (%)          (KB)
+stress-ng: metrc: [8227] vm              4223561     20.15     32.49      7.81    209619.09      104813.99       100.00        592572
+stress-ng: info:  [8227] skipped: 0
+stress-ng: info:  [8227] passed: 2: vm (2)
+stress-ng: info:  [8227] failed: 0
+stress-ng: info:  [8227] metrics untrustworthy: 0
+stress-ng: info:  [8227] successful run completed in 20.47 secs

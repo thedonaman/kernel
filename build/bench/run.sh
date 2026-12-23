@@ -100,6 +100,20 @@ if [ "$have_eval" = 1 ]; then
     # Hide every normal window, including the agent TUI.
     ev "$WMIN"
     sleep 4
+    # Refuse to record an idle number if the desktop is still painting: the
+    # TUI through llvmpipe can hold Cinnamon near 200%, which would also skew
+    # the CPU and graphics results that follow.
+    CIN=$(pgrep -x cinnamon | head -1)
+    HZ_SEC=$(getconf CLK_TCK)
+    a=$(awk '{print $14+$15}' "/proc/$CIN/stat" 2>/dev/null || echo 0)
+    sleep 2
+    b=$(awk '{print $14+$15}' "/proc/$CIN/stat" 2>/dev/null || echo 0)
+    PRE=$(( (b-a) * 100 / HZ_SEC / 2 ))
+    if [ "$PRE" -gt 30 ]; then
+        echo "ERROR: Cinnamon still at ${PRE}% after minimizing; desktop is busy. Aborting." >&2
+        exit 2
+    fi
+    echo "pre-idle cinnamon ${PRE}% (windows minimized)"
 fi
 
 # --- desktop idle (compositor active, no client damage) -----------------------
