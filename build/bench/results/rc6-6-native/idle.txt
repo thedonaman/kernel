@@ -1,0 +1,3 @@
+idle_system_busy_percent=4
+idle_cinnamon_process_percent=5
+windows_minimized_for_idle=yes

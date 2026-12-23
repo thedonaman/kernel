@@ -16,6 +16,9 @@ Z=/sys/module/zswap/parameters
 mkdir -p "$OUT"
 
 command -v zramctl >/dev/null || { echo "zramctl missing (util-linux)"; exit 1; }
+# util-linux 2.40 resets a zram device by hot-removing it, so start from a
+# freshly loaded module with exactly one device.
+rmmod zram 2>/dev/null || true
 modprobe zram num_devices=1 || { echo "modprobe zram failed"; exit 1; }
 [ -b /dev/zram0 ] || { echo "no /dev/zram0"; exit 1; }
 
@@ -26,6 +29,7 @@ cleanup() {
     chvt "$ORIG" 2>/dev/null
     swapoff /dev/zram0 2>/dev/null
     zramctl --reset /dev/zram0 2>/dev/null
+    rmmod zram 2>/dev/null || true
     echo lz4 > "$Z/compressor" 2>/dev/null
     echo 1 > "$Z/enabled" 2>/dev/null
     swapon /swapfile 2>/dev/null
@@ -72,7 +76,8 @@ setup_a() {
 setup_b() {
     swapoff /swapfile 2>/dev/null
     echo 0 > "$Z/enabled"
-    zramctl --reset /dev/zram0 2>/dev/null
+    rmmod zram 2>/dev/null || true
+    modprobe zram num_devices=1
     zramctl --find --size 2G --algorithm lz4
     swapon /dev/zram0 --priority 100
     swapon --show
